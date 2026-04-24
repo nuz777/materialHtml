@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fusión Gourmet Festival</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== VARIABLES ===== */
+    :root {
+      --black:        #0a0a0a;
+      --dark:         #111111;
+      --dark-mid:     #1a1a1a;
+      --copper:       #b87333;
+      --copper-light: #d4956a;
+      --cream:        #f5ede0;
+      --cream-muted:  #c8b89a;
+      --white:        #ffffff;
+      --gray:         #777777;
+      --gray-light:   #444444;
+      --font-display: 'Playfair Display', serif;
+      --font-elegant: 'Cormorant Garamond', serif;
+      --font-body:    'Montserrat', sans-serif;
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; display: block; }
+    a   { text-decoration: none; color: inherit; }
+
+    /* ===== LAYOUT ===== */
+    .container { width: 90%; max-width: 1200px; margin: 0 auto; }
+    section { padding: 5.5rem 0; }
+
+    /* ===== SHARED ===== */
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+    .divider { width: 50px; height: 2px; background: var(--copper); margin: 1.2rem 0; }
+    .divider.center { margin: 1.2rem auto; }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--copper);
+      color: var(--black);
+      border: 1px solid var(--copper);
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .btn:hover { background: var(--copper-light); border-color: var(--copper-light); }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1rem 0;
+      transition: background 0.35s, padding 0.35s;
+    }
+    header.scrolled {
+      background: rgba(10,10,10,0.96);
+      backdrop-filter: blur(8px);
+      padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(184,115,51,0.25);
+    }
+    header .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo { line-height: 1; }
+    .logo-main  { font-family: var(--font-display); font-size: 1.90rem; font-weight: 700; color: var(--cream); display: block; }
+    .logo-script{ font-family: var(--font-display); font-style: italic; font-size: 1.20rem; color: var(--copper); display: block; }
+    .logo-tag   { font-size: 0.45rem; letter-spacing: 0.90em; text-transform: uppercase; color: var(--cream ); display: block; margin-top: 1px; }
+
+    nav { display: flex; }
+    nav a {
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+      padding: 0.5rem 1rem;
+      transition: color 0.25s;
+    }
+    nav a:hover { color: var(--copper); }
+    nav a + a { border-left: 1px solid rgba(255,255,255,0.1); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--cream); transition: all 0.3s; }
+    .hamburger.active span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile overlay */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.98);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-family: var(--font-display); font-size: 1.8rem; color: var(--cream); transition: color 0.25s; }
+    .mobile-menu a:hover { color: var(--copper); }
+
+    /* ===== HERO =====
+       Full-screen food photo. Heavy gradient at bottom so text is legible.
+       Title centered, all-caps, single copper CTA button — mirrors guide image. */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(
+          to bottom,
+          rgba(10,10,10,0.10) 0%,
+          rgba(10,10,10,0.18) 40%,
+          rgba(10,10,10,0.72) 68%,
+          rgba(10,10,10,0.96) 100%
+        ),
+        url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&q=80')
+        center 35% / cover no-repeat;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      text-align: center;
+      padding: 0 1rem 5rem;
+    }
+    .hero-title {
+      font-family: var(--font-body);
+      font-size: clamp(0.95rem, 2.5vw, 1.45rem);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--white);
+      margin-bottom: 1.6rem;
+      line-height: 1.5;
+    }
+    .hero-btn-wrap { display: flex; justify-content: center; }
+
+    /* ===== EVENTS ===== */
+    .events { background: var(--dark); }
+    .events::before {
+      content: '';
+      display: block;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--copper), transparent);
+    }
+    .events-header { text-align: center; margin-bottom: 3rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    thead tr { background: var(--copper); }
+    thead th {
+      padding: 0.9rem 1.3rem;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--black);
+      text-align: left;
+    }
+    tbody tr { border-bottom: 1px solid rgba(255,255,255,0.05); }
+    tbody tr:hover { background: rgba(184,115,51,0.07); }
+    tbody td { padding: 1rem 1.3rem; color: var(--cream-muted); vertical-align: middle; }
+    tbody td:first-child { font-family: var(--font-display); font-size: 1rem; color: var(--copper-light); }
+    tbody td strong { color: var(--cream); font-weight: 500; }
+
+    .ticket-btn {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: var(--copper);
+      color: var(--black);
+      transition: background 0.25s;
+    }
+    .ticket-btn:hover { background: var(--copper-light); }
+
+    /* ===== ABOUT ===== */
+    .about { background: var(--black); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .about-img-wrap { position: relative; }
+    .about-img-wrap::before {
+      content: '';
+      position: absolute;
+      top: -12px; left: -12px;
+      right: 12px; bottom: 12px;
+      border: 1px solid var(--copper);
+      pointer-events: none;
+    }
+    .about-img-wrap img { position: relative; width: 100%; height: 460px; object-fit: cover; display: block;}
+    .about-content p {
+      font-family: var(--font-elegant);
+      font-size: 1.05rem;
+      color: var(--cream-muted);
+      line-height: 1.85;
+      margin-bottom: 1.4rem;
+    }
+    .philosophy-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin: 2rem 0 1rem;
+    }
+    .philosophy-list { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+    .philosophy-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--cream-muted);
+    }
+    .philosophy-list li::before {
+      content: '◆';
+      color: var(--copper);
+      font-size: 0.45rem;
+      margin-top: 0.38rem;
+      flex-shrink: 0;
+    }
+
+    /* ===== CHEFS ===== */
+    .chefs { background: var(--dark-mid); }
+    .chefs::before {
+      content: '';
+      display: block;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--copper), transparent);
+    }
+    .chefs-header { text-align: center; margin-bottom: 3rem; }
+    .chefs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
+    .chef-card { background: var(--dark); overflow: hidden; transition: transform 0.3s; }
+    .chef-card:hover { transform: translateY(-5px); }
+    .chef-card img { width: 100%; height: 260px; object-fit: cover; filter: grayscale(20%); transition: filter 0.4s; }
+    .chef-card:hover img { filter: grayscale(0%); }
+    .chef-info { padding: 1.3rem; border-top: 2px solid var(--copper); }
+    .chef-name { font-family: var(--font-display); font-size: 1.1rem; color: var(--cream); margin-bottom: 0.2rem; }
+    .chef-role { font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--copper); margin-bottom: 0.7rem; }
+    .chef-desc { font-size: 0.78rem; color: var(--gray); line-height: 1.6; }
+
+    /* ===== MULTIMEDIA ===== */
+    .multimedia { background: var(--black); }
+    .multimedia-header { text-align: center; margin-bottom: 2.5rem; }
+
+    /* 3-col grid: 2 images left column (top+bottom), 1 video right spanning 2 rows */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 200px 200px;
+      gap: 0.8rem;
+    }
+    .media-item { overflow: hidden; cursor: pointer; }
+    .media-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s, filter 0.3s;
+      filter: brightness(0.82);
+    }
+    .media-item:hover img { transform: scale(1.06); filter: brightness(1); }
+
+    /* Video spans both rows on column 3 */
+    .video-thumb {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .video-thumb img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.45); transition: filter 0.3s; }
+    .video-thumb:hover img { filter: brightness(0.6); }
+    .play-circle {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play-circle svg {
+      width: 64px; height: 64px;
+      fill: rgba(184,115,51,0.9);
+      transition: fill 0.25s, transform 0.25s;
+    }
+    .video-thumb:hover .play-circle svg { fill: var(--copper-light); transform: scale(1.1); }
+
+    /* ===== SPONSORS ===== */
+    .sponsors { background: var(--dark); padding: 3rem 0; }
+    .sponsors-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 2rem; justify-content: center; }
+    .sponsors-label { font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gray); }
+    .sponsors-list { display: flex; flex-wrap: wrap; gap: 2.5rem; list-style: none; justify-content: center; }
+    .sponsors-list li {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--gray-light);
+      transition: color 0.25s;
+      cursor: default;
+    }
+    .sponsors-list li:hover { color: var(--copper); }
+
+    /* ===== FOOTER ===== */
+    footer { background: var(--dark); border-top: 1px solid rgba(184,115,51,0.2); }
+    .footer-main {
+      padding: 4rem 0 3rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 3rem;
+    }
+    .footer-brand p { font-size: 0.78rem; color: var(--gray); line-height: 1.8; max-width: 250px; margin: 1rem 0 1.4rem; }
+    .social-links { display: flex; gap: 0.7rem; list-style: none; }
+    .social-links a {
+      width: 34px; height: 34px;
+      border: 1px solid rgba(184,115,51,0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; color: var(--gray);
+      transition: all 0.25s;
+    }
+    .social-links a:hover { border-color: var(--copper); color: var(--copper); }
+    .footer-col h4 { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--copper); margin-bottom: 1.3rem; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+    .footer-col ul li a { font-size: 0.8rem; color: var(--gray); transition: color 0.25s; }
+    .footer-col ul li a:hover { color: var(--cream); }
+    .footer-contact p { display: flex; gap: 0.6rem; font-size: 0.8rem; color: var(--gray); margin-bottom: 0.6rem; }
+    .footer-contact p span:first-child { color: var(--copper); flex-shrink: 0; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 1.3rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-bottom p { font-size: 0.68rem; color: var(--gray-light); }
+    .footer-bottom p span { color: var(--copper); }
+
+    /* ===== RESPONSIVE — MEDIA QUERIES ===== */
+    @media (max-width: 1024px) {
+      .chefs-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-main { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      .hamburger { display: flex; }
+
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .about-img-wrap::before { display: none; }
+      .about-img-wrap img { height: 280px; }
+
+      .chefs-grid { grid-template-columns: 2fr, 1fr; }
+
+      .media-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 180px 180px 220px;
+      }
+      .video-thumb { grid-column: 4 / 4; grid-row: 5; }
+
+      .footer-main { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; gap: 0.4rem; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      section { padding: 3.5rem 0; }
+      .hero-title { font-size: 0.9rem; }
+
+      .media-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, 180px);
+      }
+      .video-thumb { grid-column: 1; grid-row: auto; }
+
+      thead th, tbody td { padding: 0.7rem 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE OVERLAY MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#catas"    onclick="closeMobileMenu()">Catas</a>
+    <a href="#chefs"    onclick="closeMobileMenu()">Chefs</a>
+    <a href="#galeria"  onclick="closeMobileMenu()">Galería</a>
+    <a href="#contacto" onclick="closeMobileMenu()">Contacto</a>
+  </div>
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="container">
+      <div class="logo">
+        <span class="logo-main">Fusión</span>
+        <span class="logo-script">Gourmet</span>
+        <span class="logo-tag">Festival</span>
+      </div>
+
+      <nav>
+        <a href="#catas">Catas</a>
+        <a href="#chefs">Chefs</a>
+        <a href="#galeria">Galería</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO: food photo full screen, title centered at bottom, one CTA -->
+    <section class="hero" id="inicio">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="container">
+          <h1 class="hero-title">
+            Sabores de Vanguardia — Un Festival Único
+          </h1>
+          <div class="hero-btn-wrap">
+            <a href="#catas" class="btn">Reservar Ticket</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="events" id="catas">
+      <div class="container">
+        <div class="events-header">
+          <p class="section-label">Programación</p>
+          <h2 class="section-title">Horario de Catas</h2>
+          <div class="divider center"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Chef</th>
+                <th>Tema</th>
+                <th>Tickets</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>13:00</td>
+                <td><strong>Chef Ana López</strong></td>
+                <td>Maridaje de Vinos</td>
+                <td><a href="#" class="ticket-btn">Comprar</a></td>
+              </tr>
+              <tr>
+                <td>14:00</td>
+                <td><strong>Chef Ana López</strong></td>
+                <td>Maridaje de Vinos</td>
+                <td><a href="#" class="ticket-btn">Comprar</a></td>
+              </tr>
+              <tr>
+                <td>14:00</td>
+                <td><strong>Chef Marco Bianchi</strong></td>
+                <td>Cocina Molecular</td>
+                <td><a href="#" class="ticket-btn">Comprar</a></td>
+              </tr>
+              <tr>
+                <td>16:00</td>
+                <td><strong>Chef Ana López</strong></td>
+                <td>Maridaje Ab Initio</td>
+                <td><a href="#" class="ticket-btn">Comprar</a></td>
+              </tr>
+              <tr>
+                <td>18:00</td>
+                <td><strong>Chef Yuki Tanaka</strong></td>
+                <td>Fusión Asiática</td>
+                <td><a href="#" class="ticket-btn">Comprar</a></td>
+              </tr>
+              <tr>
+                <td>20:00</td>
+                <td><strong>Chef Andrés Caro</strong></td>
+                <td>Gran Cena de Clausura</td>
+                <td><a href="#" class="ticket-btn">Comprar</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-img-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80"
+              alt="Chef preparando un plato de alta cocina"
+            />
+          </div>
+          <div class="about-content">
+            <p class="section-label">Sobre el Festival</p>
+            <h2 class="section-title">Sobre el Festival</h2>
+            <div class="divider"></div>
+            <p>Fusión Gourmet nace de la convicción de que la gastronomía es el lenguaje universal más poderoso. Cada plato cuenta una historia, cada sabor evoca un recuerdo y cada experiencia transforma nuestra relación con el mundo.</p>
+            <p>Reunimos a los chefs más innovadores de Latinoamérica y Europa para crear un espacio donde la tradición se encuentra con la vanguardia.</p>
+
+            <p class="philosophy-label">Nuestra Filosofía</p>
+            <ul class="philosophy-list">
+              <li>Ingredientes 100% de temporada y origen local certificado</li>
+              <li>Innovación Culinaria basada en ciencia y creatividad</li>
+              <li>Técnicas ancestrales reinterpretadas con visión contemporánea</li>
+              <li>Sostenibilidad y responsabilidad con el medio ambiente</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHEFS (sección extra / puntos adicionales) -->
+    <section class="chefs" id="chefs">
+      <div class="container">
+        <div class="chefs-header">
+          <p class="section-label">Talento</p>
+          <h2 class="section-title">Nuestros Chefs</h2>
+          <div class="divider center"></div>
+        </div>
+        <div class="chefs-grid">
+          <article class="chef-card">
+            <img src="https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=600&q=80" alt="Chef Ana López" />
+            <div class="chef-info">
+              <h3 class="chef-name">Ana López</h3>
+              <p class="chef-role">Chef Ejecutiva · Colombia</p>
+              <p class="chef-desc">Pionera de la nueva cocina colombiana, reconocida por su trabajo con ingredientes amazónicos y técnicas de vanguardia.</p>
+            </div>
+          </article>
+          <article class="chef-card">
+            <img src="https://images.unsplash.com/photo-1581299894007-aaa50297cf16?w=600&q=80" alt="Chef Marco Bianchi" />
+            <div class="chef-info">
+              <h3 class="chef-name">Marco Bianchi</h3>
+              <p class="chef-role">Cocina Molecular · Italia</p>
+              <p class="chef-desc">Referente mundial en gastronomía molecular; transforma texturas y sabores con precisión científica.</p>
+            </div>
+          </article>
+          <article class="chef-card">
+            <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80" alt="Chef Yuki Tanaka" />
+            <div class="chef-info">
+              <h3 class="chef-name">Yuki Tanaka</h3>
+              <p class="chef-role">Fusión Asiática · Japón</p>
+              <p class="chef-desc">Combina la disciplina japonesa con los sabores audaces de Latinoamérica en cada creación.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTIMEDIA -->
+    <section class="multimedia" id="galeria">
+      <div class="container">
+        <div class="multimedia-header">
+          <p class="section-label">Galería</p>
+          <h2 class="section-title">Multimedia</h2>
+          <div class="divider center"></div>
+        </div>
+
+        <!-- 4 images + 1 video (right column, full height) — matches guide grid -->
+        <div class="media-grid">
+          <div class="media-item">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&q=80" alt="Plato gourmet" />
+          </div>
+          <div class="media-item">
+            <img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=700&q=80" alt="Experiencia gastronómica" />
+          </div>
+          <!-- Video: grid-column 3, spanning both rows -->
+          <div class="video-thumb">
+            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&q=80" alt="Video del festival" />
+            <div class="play-circle">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="media-item">
+            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=700&q=80" alt="Ingredientes frescos" />
+          </div>
+          <div class="media-item">
+            <img src="https://images.unsplash.com/photo-1481931098730-318b6f776db0?w=700&q=80" alt="Cata de vinos" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPONSORS -->
+    <section class="sponsors">
+      <div class="container">
+        <div class="sponsors-inner">
+          <span class="sponsors-label">Patrocinadores</span>
+          <ul class="sponsors-list">
+            <li>Château Margaux</li>
+            <li>Maison Blanc</li>
+            <li>Terra Nostra</li>
+            <li>El Cielo Wines</li>
+            <li>Café Colombia</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="contacto">
+    <div class="container">
+      <div class="footer-main">
+
+        <div class="footer-brand">
+          <div class="logo">
+            <span class="logo-main">Fusión</span>
+            <span class="logo-script">Gourmet Festival</span>
+          </div>
+          <p>Un evento que celebra la cocina de autor y las experiencias culinarias innovadoras de Latinoamérica y el mundo.</p>
+          <ul class="social-links">
+            <li><a href="#" aria-label="Instagram">IG</a></li>
+            <li><a href="#" aria-label="Facebook">FB</a></li>
+            <li><a href="#" aria-label="Twitter">TW</a></li>
+            <li><a href="#" aria-label="YouTube">YT</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Evento</h4>
+          <ul>
+            <li><a href="#about">El Festival</a></li>
+            <li><a href="#chefs">Nuestros Chefs</a></li>
+            <li><a href="#catas">Horario</a></li>
+            <li><a href="#galeria">Galería</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Menú</h4>
+          <ul>
+            <li><a href="#">Tickets VIP</a></li>
+            <li><a href="#">Talleres</a></li>
+            <li><a href="#">Cenas Privadas</a></li>
+            <li><a href="#">Prensa</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col footer-contact">
+          <h4>Sage Info</h4>
+          <p><span>📍</span>Centro de Convenciones, Cartagena</p>
+          <p><span>✉️</span>hola@fusiongourmet.co</p>
+          <p><span>📞</span>+57 300 123 4567</p>
+          <p><span>🗓</span>Junio 14 – 16, 2026</p>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 <span>Fusión Gourmet Festival</span>. Todos los derechos reservados.</p>
+        <p>Hecho con <span>♥</span> para los amantes del buen gusto</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Header scroll effect
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Mobile hamburger menu
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+      document.getElementById('hamburger').classList.toggle('active');
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobileMenu').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('active');
+    }
+  </script>
+</body>
+</html>
